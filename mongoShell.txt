@@ -1,0 +1,369 @@
+C:\Users\ahmed>mongosh
+Current Mongosh Log ID: 697d3dc7073cbcd340628c9f
+Connecting to:          mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.6.0
+Using MongoDB:          8.0.3
+Using Mongosh:          2.6.0
+
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+------
+   The server generated these startup warnings when booting
+   2026-01-26T01:19:52.298+02:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+------
+
+test> use assignment8
+switched to db assignment8
+
+
+-------------------------------------------------------------------------------   (Q 1  
+
+assignment8> db.createCollection("books", {
+...   validator: {
+...     $jsonSchema: {
+...       bsonType: "object",
+...       required: ["title"],
+...       properties: {
+...         title: {
+...           bsonType: "string",
+...           minLength: 1,
+...           description: "title must be a non-empty string"
+...         }
+...       }
+...     }
+...   }
+... })
+{ ok: 1 }
+
+
+-------------------------------------------------------------------------------   (Q 2  
+
+
+assignment8> db.authors.insertOne({name:"Author1" , nationality : "British"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697d3ffe073cbcd340628ca0')
+}
+
+
+-------------------------------------------------------------------------------   (Q 3  
+
+
+assignment8> db.createCollection("logs" , {capped:true , size : 1024*1024})
+{ ok: 1 }
+
+-------------------------------------------------------------------------------   (Q 4  
+
+
+assignment8> db.books.createIndex({title:1})
+title_1
+
+-------------------------------------------------------------------------------   (Q 5  
+
+
+assignment8> db.books.insertOne({title:"Book1" , author:"Ali" , year:1937 , genres:["Fantasy" , "Adventure"]})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697d41c3073cbcd340628ca2')
+}
+
+
+-------------------------------------------------------------------------------   (Q 6  
+
+
+
+assignment8> db.books.insertMany([{title:"to kill a mockingbird" , author:"osama" , year:1960 , genres:["classic" , "fiction"]} , {title:"brave new world" , author:"Esraa" , year:2006 , genres:["dystopian" , "scince fiction"]},{title:"future" , author : "ahmed" ,year : 2020 , genres:["fantasy" , "adventure"] }])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('697d450a073cbcd340628ca7'),
+    '1': ObjectId('697d450a073cbcd340628ca8'),
+    '2': ObjectId('697d450a073cbcd340628ca9')
+  }
+}
+
+-------------------------------------------------------------------------------   (Q 7  
+
+
+
+assignment8> db.logs.insertOne({book_id : '697d450a073cbcd340628ca9' , action : "borrowed"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('697d46c0073cbcd340628cab')
+}
+
+-------------------------------------------------------------------------------   (Q 8  
+
+
+
+assignment8> db.books.updateOne({title:"future"},{$set:{year:2022}})
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+-------------------------------------------------------------------------------   (Q 9  
+
+
+assignment8> db.books.findOne({title:"brave new world"})
+{
+  _id: ObjectId('697d450a073cbcd340628ca8'),
+  title: 'brave new world',
+  author: 'Esraa',
+  year: 2006,
+  genres: [ 'dystopian', 'scince fiction' ]
+}
+
+-------------------------------------------------------------------------------   (Q 10  
+
+
+assignment8> db.books.find({$and :[{year:{$gt : 1990}} , {year : {$lt : 2010}} ]})
+[
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006,
+    genres: [ 'dystopian', 'scince fiction' ]
+  }
+]
+
+-------------------------------------------------------------------------------   (Q 11  
+
+
+
+assignment8> db.books.find({genres : "scince fiction"})
+[
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006,
+    genres: [ 'dystopian', 'scince fiction' ]
+  },
+  {
+    _id: ObjectId('697d4c2f073cbcd340628cac'),
+    title: 'Book2',
+    author: 'habeba',
+    year: 2015,
+    genres: [ 'fantasy', 'scince fiction' ]
+  }
+]
+
+-------------------------------------------------------------------------------   (Q 12  
+
+
+
+assignment8> db.books.find().sort({ year: -1}).skip(2).limit(3)
+[
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006,
+    genres: [ 'dystopian', 'scince fiction' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca7'),
+    title: 'to kill a mockingbird',
+    author: 'osama',
+    year: 1960,
+    genres: [ 'classic', 'fiction' ]
+  },
+  {
+    _id: ObjectId('697d41c3073cbcd340628ca2'),
+    title: 'Book1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  }
+]
+
+-------------------------------------------------------------------------------   (Q 13  
+
+
+
+assignment8> db.books.find({year :{$type : "int"} })
+[
+  {
+    _id: ObjectId('697d41c3073cbcd340628ca2'),
+    title: 'Book1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca7'),
+    title: 'to kill a mockingbird',
+    author: 'osama',
+    year: 1960,
+    genres: [ 'classic', 'fiction' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006,
+    genres: [ 'dystopian', 'scince fiction' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca9'),
+    title: 'future',
+    author: 'ahmed',
+    year: 2022,
+    genres: [ 'fantasy', 'adventure' ]
+  },
+  {
+    _id: ObjectId('697d4c2f073cbcd340628cac'),
+    title: 'Book2',
+    author: 'habeba',
+    year: 2015,
+    genres: [ 'fantasy', 'scince fiction' ]
+  }
+]
+
+
+
+-------------------------------------------------------------------------------   (Q 14  
+
+
+
+assignment8> db.books.find({$nor :[{genres: "Horros"} , {genres : "scince fiction"} ]})
+[
+  {
+    _id: ObjectId('697d41c3073cbcd340628ca2'),
+    title: 'Book1',
+    author: 'Ali',
+    year: 1937,
+    genres: [ 'Fantasy', 'Adventure' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca7'),
+    title: 'to kill a mockingbird',
+    author: 'osama',
+    year: 1960,
+    genres: [ 'classic', 'fiction' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca9'),
+    title: 'future',
+    author: 'ahmed',
+    year: 2022,
+    genres: [ 'fantasy', 'adventure' ]
+  }
+]
+
+
+-------------------------------------------------------------------------------   (Q 15  
+
+
+
+assignment8> db.books.deleteMany({year : {$lt : 2000}})
+{ acknowledged: true, deletedCount: 2 }
+
+
+-------------------------------------------------------------------------------   (Q 16  
+
+
+
+assignment8> db.books.aggregate([{$match : {year:{$gt:2000}}},{$sort:{year:-1}}])
+[
+  {
+    _id: ObjectId('697d450a073cbcd340628ca9'),
+    title: 'future',
+    author: 'ahmed',
+    year: 2022,
+    genres: [ 'fantasy', 'adventure' ]
+  },
+  {
+    _id: ObjectId('697d4c2f073cbcd340628cac'),
+    title: 'Book2',
+    author: 'habeba',
+    year: 2015,
+    genres: [ 'fantasy', 'scince fiction' ]
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006,
+    genres: [ 'dystopian', 'scince fiction' ]
+  }
+]
+
+
+-------------------------------------------------------------------------------   (Q 17  
+
+
+assignment8> db.books.aggregate([{$match : {year:{$gt:2000}}}, {$project : {title:1 , author:1 , year:1}}])
+[
+  {
+    _id: ObjectId('697d450a073cbcd340628ca8'),
+    title: 'brave new world',
+    author: 'Esraa',
+    year: 2006
+  },
+  {
+    _id: ObjectId('697d450a073cbcd340628ca9'),
+    title: 'future',
+    author: 'ahmed',
+    year: 2022
+  },
+  {
+    _id: ObjectId('697d4c2f073cbcd340628cac'),
+    title: 'Book2',
+    author: 'habeba',
+    year: 2015
+  }
+]
+
+
+-------------------------------------------------------------------------------   (Q 18  
+
+
+assignment8> db.books.aggregate([{$unwind:{path:"$genres" , includeArrayIndex:"index" , preserveNullAndEmptyArrays : false}},{$project:{title:1 , genres:1 , _id:0}}])
+[
+  { title: 'brave new world', genres: 'dystopian' },
+  { title: 'brave new world', genres: 'scince fiction' },
+  { title: 'future', genres: 'fantasy' },
+  { title: 'future', genres: 'adventure' },
+  { title: 'Book2', genres: 'fantasy' },
+  { title: 'Book2', genres: 'scince fiction' }
+]
+
+-------------------------------------------------------------------------------   (Q 19  
+
+
+assignment8> db.logs.aggregate([
+...     {
+...       $lookup: {
+...         from: "books",
+...         localField: "book_id",
+...         foreignField: "_id",
+...         as: "book_details"
+...       }
+...     },
+...     {
+...       $project: {
+...         _id: 0,
+...         action: 1,
+...         book_details: {
+...           title: 1,
+...           author: 1,
+...           year: 1
+...         }
+...       }
+...     }
+...   ])
+[
+  {
+    action: 'returned',
+    book_details: [ { title: 'Book2', author: 'habeba', year: 2015 } ]
+  },
+  {
+    action: 'borrowed',
+    book_details: [ { title: 'Book2', author: 'habeba', year: 2015 } ]
+  }
+]
